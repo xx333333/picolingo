@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# env files — never commit secrets
+.env
+.env.local
+.env*.local
+
+# Vercel
+.vercel
+
+# Claude Code local config
+.claude/
+
+# misc
+.DS_Store
+*.pem

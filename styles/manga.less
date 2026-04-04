@@ -1,0 +1,690 @@
+// ============================================================
+// PicoLingo — Manga Style System
+// Entry point: imported globally in layout.tsx
+// ============================================================
+
+@import '_variables';
+@import '_mixins';
+
+// ── Reset / Base ───────────────────────────────────────────
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  .paper-bg();
+  color: @color-ink;
+  font-family: @font-body;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// ── Scrollbar (webkit) ─────────────────────────────────────
+
+::-webkit-scrollbar        { width: 5px; }
+::-webkit-scrollbar-track  { background: @color-paper; }
+::-webkit-scrollbar-thumb  { background: @color-border; border-radius: 3px; }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+
+.pl-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 2px solid @color-border-dark;
+  background: @color-paper;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  // Subtle warm shadow on scroll
+  box-shadow: 0 2px 12px rgba(80, 50, 20, 0.06);
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+
+    &-icon { font-size: 22px; }
+
+    &-text {
+      font-family: @font-display;
+      font-size: 20px;
+      font-weight: 700;
+      color: @color-ink;
+      letter-spacing: -0.3px;
+
+      em {
+        font-style: normal;
+        color: @color-sakura-dark;
+      }
+    }
+  }
+
+  &__wordbook-btn {
+    .manga-btn(@color-paper-warm, @color-ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    text-decoration: none;
+    line-height: 1;
+
+    &-icon { font-size: 18px; }
+
+    &-count {
+      background: @color-sakura;
+      border: 1.5px solid @color-border-dark;
+      border-radius: @radius-pill;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: @color-ink;
+      min-width: 20px;
+      text-align: center;
+    }
+  }
+}
+
+// ============================================================
+// HOME PAGE
+// ============================================================
+
+.pl-home {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+
+  &__tagline {
+    text-align: center;
+    margin-bottom: 28px;
+
+    h1 {
+      font-family: @font-display;
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 700;
+      color: @color-ink;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 13px;
+      color: @color-ink-light;
+      line-height: 1.6;
+    }
+  }
+
+  &__section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: @color-ink-medium;
+    margin-bottom: 10px;
+  }
+}
+
+// ── Upload Zone ────────────────────────────────────────────
+
+.pl-upload {
+  .manga-panel();
+  background: @color-paper-warm;
+  padding: 44px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform @ease-fast, box-shadow @ease-fast, background @ease-fast;
+  margin-bottom: @sp-lg;
+  position: relative;
+  // Inner dashed frame — hand-drawn notebook feel
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1.5px dashed @color-border;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  &:hover,
+  &--drag {
+    background: @color-amber-light;
+    transform: translate(-2px, -2px);
+    box-shadow: @shadow-manga-lg;
+  }
+
+  &__icon {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 14px;
+    animation: pl-float 3.5s ease-in-out infinite;
+  }
+
+  &__title {
+    font-family: @font-display;
+    font-size: 17px;
+    font-weight: 700;
+    color: @color-ink;
+    margin-bottom: 5px;
+  }
+
+  &__hint {
+    font-size: 12px;
+    color: @color-ink-light;
+    line-height: 1.5;
+  }
+}
+
+// ── Loading State ──────────────────────────────────────────
+
+.pl-loading {
+  text-align: center;
+  padding: 56px 20px;
+
+  &__card {
+    .manga-panel();
+    width: 110px;
+    height: 136px;
+    margin: 0 auto 24px;
+    background: linear-gradient(
+      to bottom,
+      @color-paper-warm 0%,
+      @color-amber-light 40%,
+      @color-sage-light 100%
+    );
+    background-size: 100% 200%;
+    animation: pl-develop 2s ease-in-out infinite alternate;
+    position: relative;
+    overflow: hidden;
+
+    // Bottom white strip like a real Polaroid
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: @color-paper-card;
+      border-top: 1.5px solid @color-border;
+    }
+  }
+
+  &__title {
+    font-family: @font-display;
+    font-size: 18px;
+    color: @color-ink;
+    margin-bottom: 6px;
+  }
+
+  &__sub {
+    font-size: 13px;
+    color: @color-ink-light;
+    margin-bottom: 20px;
+  }
+
+  &__dots {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+
+    span {
+      display: block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: @color-sakura;
+      border: 1.5px solid @color-border-dark;
+      animation: pl-dot-pulse 1.4s ease-in-out infinite;
+
+      &:nth-child(2) { animation-delay: 0.2s; background: @color-amber; }
+      &:nth-child(3) { animation-delay: 0.4s; background: @color-sage; }
+    }
+  }
+}
+
+// ── Error State ────────────────────────────────────────────
+
+.pl-error {
+  .manga-panel();
+  background: #FFF5F5;
+  border-color: @color-sakura-dark;
+  box-shadow: 3px 3px 0 @color-sakura-dark;
+  padding: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: @sp-md;
+  animation: pl-bounce-in 0.35s @ease-spring;
+
+  &__icon { font-size: 22px; flex-shrink: 0; }
+
+  &__body { flex: 1; }
+
+  &__msg {
+    font-size: 13px;
+    color: @color-ink-medium;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  &__retry {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 12px;
+    color: @color-sakura-dark;
+    text-decoration: underline;
+    cursor: pointer;
+    font-family: @font-body;
+  }
+}
+
+// ── Result Container ───────────────────────────────────────
+
+.pl-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: @sp-lg;
+  animation: pl-ink-spread 0.5s @ease-spring;
+}
+
+// ── Action Buttons ─────────────────────────────────────────
+
+.pl-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.pl-btn {
+  display: block;
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  border: none;
+  font-family: @font-body;
+  line-height: 1;
+  text-decoration: none;
+
+  &--primary   { .manga-btn(@color-sakura, @color-ink); }
+  &--saved     { .manga-btn(@color-sage-light, @color-sage-dark); cursor: default; }
+  &--secondary { .manga-btn(@color-amber-light, @color-ink); }
+  &--ghost     { .manga-btn(@color-paper-warm, @color-ink-medium); }
+
+  &[disabled] {
+    opacity: 0.75;
+    cursor: default;
+    &:hover { transform: none; box-shadow: @shadow-manga-md; }
+    &:active { transform: none; box-shadow: @shadow-manga-md; }
+  }
+}
+
+// ============================================================
+// POLAROID CARD — manga re-skin
+// ============================================================
+
+.pl-card {
+  .manga-panel();
+  background: @color-paper-card;
+  width: 288px;
+  overflow: hidden;
+  // Washi-tape decoration on top
+  position: relative;
+
+  &__tape {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.5deg);
+    width: 56px;
+    height: 20px;
+    background: @color-amber-light;
+    border-left: 1px solid rgba(0,0,0,0.08);
+    border-right: 1px solid rgba(0,0,0,0.08);
+    opacity: 0.88;
+    z-index: 2;
+    border-radius: 2px;
+  }
+
+  &__photo {
+    width: 288px;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    border-bottom: 2px solid @color-border-dark;
+  }
+
+  &__body {
+    padding: 18px 20px 20px;
+    background: @color-paper-card;
+  }
+
+  &__word {
+    font-family: @font-display;
+    font-size: 28px;
+    font-weight: 700;
+    color: @color-ink;
+    line-height: 1.2;
+    margin-bottom: 3px;
+    word-break: break-word;
+  }
+
+  &__pronunciation {
+    font-size: 13px;
+    color: @color-ink-light;
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background: @color-sakura-light;
+    border: 1.5px solid @color-sakura-dark;
+    border-radius: @radius-xs;
+    font-size: 11px;
+    font-weight: 600;
+    color: @color-ink;
+    margin-bottom: 12px;
+  }
+
+  &__mnemonic {
+    background: @color-amber-light;
+    border: 1.5px solid @color-border;
+    border-radius: @radius-xs;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: @color-ink-medium;
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+
+  &__example {
+    font-size: 12px;
+    color: @color-ink-medium;
+    border-top: 1.5px dashed @color-border;
+    padding-top: 10px;
+    line-height: 1.5;
+
+    &-translation {
+      color: @color-ink-light;
+      margin-top: 3px;
+    }
+  }
+
+  &__date {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: @color-ink-light;
+    text-align: right;
+    margin-top: 12px;
+  }
+}
+
+// ============================================================
+// LANGUAGE SELECTOR
+// ============================================================
+
+.pl-lang {
+  margin-bottom: @sp-lg;
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  &__chip {
+    .manga-btn(@color-paper-warm, @color-ink-medium);
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 500;
+
+    &--active {
+      background: @color-sakura;
+      color: @color-ink;
+    }
+
+    &--other {
+      background: @color-paper;
+      color: @color-ink-light;
+      border-style: dashed;
+      box-shadow: none;
+      &:hover { box-shadow: @shadow-manga-sm; }
+    }
+  }
+
+  &__input {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 2px solid @color-border-dark;
+    border-radius: @radius-sm;
+    background: @color-paper-warm;
+    font-family: @font-body;
+    font-size: 14px;
+    color: @color-ink;
+    outline: none;
+    transition: border-color @ease-fast, box-shadow @ease-fast;
+    box-shadow: @shadow-manga-sm;
+
+    &:focus {
+      border-color: @color-sakura-dark;
+      box-shadow: 3px 3px 0 @color-sakura;
+    }
+
+    &::placeholder { color: @color-ink-light; }
+  }
+}
+
+// ============================================================
+// WORDBOOK PAGE
+// ============================================================
+
+.pl-wordbook {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 2px solid @color-border-dark;
+    background: @color-paper;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(80, 50, 20, 0.06);
+  }
+
+  &__back {
+    .manga-btn(@color-paper-warm, @color-ink);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  &__title {
+    font-family: @font-display;
+    font-size: 20px;
+    font-weight: 700;
+    color: @color-ink;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__badge {
+    background: @color-sakura-light;
+    border: 1.5px solid @color-sakura-dark;
+    border-radius: @radius-pill;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: @color-ink;
+    flex-shrink: 0;
+  }
+
+  &__body {
+    flex: 1;
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  // ── Empty state ──────────────────────────────────────────
+
+  &__empty {
+    text-align: center;
+    padding: 80px 20px;
+    animation: pl-bounce-in 0.4s @ease-spring;
+
+    &-icon {
+      font-size: 64px;
+      display: block;
+      margin-bottom: 20px;
+      animation: pl-float 3s ease-in-out infinite;
+    }
+
+    &-title {
+      font-family: @font-display;
+      font-size: 22px;
+      color: @color-ink;
+      margin-bottom: 8px;
+    }
+
+    &-hint {
+      font-size: 13px;
+      color: @color-ink-light;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+  }
+
+  // ── Entry list ────────────────────────────────────────────
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+// ── Wordbook Entry Card ─────────────────────────────────────
+
+.pl-entry {
+  .manga-panel();
+  background: @color-paper-card;
+  display: flex;
+  overflow: hidden;
+  transition: transform @ease-fast, box-shadow @ease-fast;
+  animation: pl-bounce-in 0.4s @ease-spring both;
+
+  // Slight alternating tilt — hand-drawn notebook feel
+  &:nth-child(odd)  { transform: rotate(-0.4deg); }
+  &:nth-child(even) { transform: rotate(0.3deg); }
+
+  &:hover {
+    transform: rotate(0) translate(-2px, -2px) !important;
+    box-shadow: @shadow-manga-lg;
+  }
+
+  // Stagger animation delay for list reveal
+  & { --i: 0; animation-delay: calc(var(--i) * 60ms); }
+
+  &__thumb {
+    width: 96px;
+    min-height: 96px;
+    flex-shrink: 0;
+    border-right: 2px solid @color-border-dark;
+    overflow: hidden;
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__content {
+    flex: 1;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  &__english {
+    font-family: @font-display;
+    font-size: 20px;
+    font-weight: 700;
+    color: @color-ink;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__foreign {
+    font-size: 15px;
+    color: @color-ink-medium;
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__phonetic {
+    font-size: 11px;
+    color: @color-ink-light;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 7px;
+    flex-wrap: wrap;
+  }
+
+  &__lang {
+    background: @color-sage-light;
+    border: 1.5px solid @color-sage-dark;
+    border-radius: @radius-xs;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: @color-ink;
+  }
+
+  &__date {
+    font-size: 10px;
+    color: @color-ink-light;
+  }
+}

@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tailwind base reset — actual theming handled by manga.less */
+@layer base {
+  html { background-color: #FEFDF8; }
+}
